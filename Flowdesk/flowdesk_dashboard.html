@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowDesk Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/dashboard.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">F</span>
+        <div>
+          <strong>FlowDesk</strong>
+          <span>Specialist workspace</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="active" href="#overview">Overview</a>
+        <a href="#proposal-builder">Proposal builder</a>
+        <a href="#deals">Deals</a>
+        <a href="#monetization">Monetization</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="mini-label">Current plan</span>
+        <strong>Pro workspace</strong>
+        <p>Unlimited proposals, full pipeline and export access.</p>
+        <a href="landing.html" class="btn btn-secondary btn-block">Back to landing</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="dashboard-topbar">
+        <div>
+          <span class="mini-label">Dashboard</span>
+          <h1>Revenue and proposal workspace</h1>
+          <p>Use this screen as the product core for pricing, deal tracking and specialist operations.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="exportJsonBtn">Export data</button>
+          <label class="btn btn-ghost">
+            Import data
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="overview">
+        <article class="stats-card gradient-card">
+          <span class="stats-label">Open pipeline</span>
+          <strong class="stats-value" id="pipelineSum">$0</strong>
+          <p>Value currently tracked across new and negotiation stages.</p>
+        </article>
+        <article class="stats-card">
+          <span class="stats-label">Active deals</span>
+          <strong class="stats-value" id="openDeals">0</strong>
+          <p>Open opportunities requiring follow-up or scope refinement.</p>
+        </article>
+        <article class="stats-card">
+          <span class="stats-label">Won deals</span>
+          <strong class="stats-value" id="wonDeals">0</strong>
+          <p>Approved opportunities already converted into business.</p>
+        </article>
+        <article class="stats-card">
+          <span class="stats-label">Average deal value</span>
+          <strong class="stats-value" id="avgDealValue">$0</strong>
+          <p>Average value across all saved opportunities.</p>
+        </article>
+      </section>
+
+      <section class="workspace-grid" id="proposal-builder">
+        <article class="panel form-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-label">Builder</span>
+              <h2>Create a proposal</h2>
+            </div>
+            <p>Turn raw client scope into a structured and reusable offer.</p>
+          </div>
+
+          <form id="proposalForm" class="form-grid">
+            <div class="field">
+              <label for="clientName">Client or company</label>
+              <input id="clientName" type="text" placeholder="Northstar Labs" />
+            </div>
+
+            <div class="field">
+              <label for="serviceType">Service line</label>
+              <select id="serviceType">
+                <option value="Consulting sprint">Consulting sprint</option>
+                <option value="Design package">Design package</option>
+                <option value="Marketing retainer">Marketing retainer</option>
+                <option value="Product development">Product development</option>
+                <option value="Technical service">Technical service</option>
+                <option value="Custom offer">Custom offer</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="units">Units or hours</label>
+              <input id="units" type="number" min="1" value="12" />
+            </div>
+
+            <div class="field">
+              <label for="rate">Rate per unit</label>
+              <input id="rate" type="number" min="0" value="300" />
+            </div>
+
+            <div class="field">
+              <label for="currency">Currency</label>
+              <select id="currency">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="urgency">Delivery priority</label>
+              <select id="urgency">
+                <option value="1">Standard</option>
+                <option value="1.2">Priority +20%</option>
+                <option value="1.5">Rush +50%</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="status">Deal stage</label>
+              <select id="status">
+                <option value="new">New</option>
+                <option value="negotiation">Negotiation</option>
+                <option value="won">Won</option>
+                <option value="lost">Lost</option>
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="scope">Scope and deliverables</label>
+              <textarea id="scope" placeholder="Discovery workshop, strategic recommendations, documentation and one review cycle"></textarea>
+            </div>
+          </form>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="calculateBtn">Calculate</button>
+            <button class="btn btn-secondary" id="generateBtn">Generate proposal</button>
+            <button class="btn btn-ghost" id="saveDealBtn">Save deal</button>
+            <button class="btn btn-ghost" id="resetBtn">Reset</button>
+          </div>
+        </article>
+
+        <article class="panel output-panel">
+          <div class="panel-head">
+            <div>
+              <span class="mini-label">Output</span>
+              <h2>Proposal output</h2>
+            </div>
+            <p>Structured, reusable client-facing text generated from the current scope.</p>
+          </div>
+
+          <div class="output-metrics">
+            <div class="output-card">
+              <span class="stats-label">Estimated value</span>
+              <strong class="stats-value" id="priceOutput">$3,600</strong>
+            </div>
+            <div class="output-card">
+              <span class="stats-label">Formula</span>
+              <strong class="stats-value formula" id="formulaOutput">12 × 300 × 1</strong>
+            </div>
+          </div>
+
+          <div class="proposal-box" id="proposalOutput">Click “Generate proposal” to create a polished offer you can send by email, chat or internal handoff.</div>
+
+          <div class="form-actions compact">
+            <button class="btn btn-primary" id="copyProposalBtn">Copy proposal</button>
+            <button class="btn btn-secondary" id="clearStorageBtn">Delete all deals</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel deals-panel" id="deals">
+          <div class="panel-head inline-head">
+            <div>
+              <span class="mini-label">Pipeline</span>
+              <h2>Saved deals</h2>
+            </div>
+            <input id="searchInput" class="search-input" type="text" placeholder="Search by client, service or scope" />
+          </div>
+
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Value</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dealsTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel monetization-panel" id="monetization">
+          <div class="panel-head">
+            <div>
+              <span class="mini-label">SaaS model</span>
+              <h2>Monetization structure</h2>
+            </div>
+            <p>A realistic growth path for a specialist-focused SaaS product.</p>
+          </div>
+
+          <div class="monetization-stack">
+            <div class="mono-item gradient-card">
+              <strong>Subscriptions</strong>
+              <p>Core recurring revenue from Starter, Pro and Studio plans.</p>
+            </div>
+            <div class="mono-item">
+              <strong>Proposal templates</strong>
+              <p>Premium industry-specific packs for consultants, marketers, designers and developers.</p>
+            </div>
+            <div class="mono-item">
+              <strong>Analytics upgrade</strong>
+              <p>Higher-tier reporting for conversion, response speed and revenue forecasting.</p>
+            </div>
+            <div class="mono-item">
+              <strong>Team collaboration</strong>
+              <p>Seat-based revenue for studios and specialist teams working in shared workspaces.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="scripts/utils.js"></script>
+  <script src="scripts/storage.js"></script>
+  <script src="scripts/proposal.js"></script>
+  <script src="scripts/deals.js"></script>
+  <script src="scripts/dashboard.js"></script>
+</body>
+</html>
